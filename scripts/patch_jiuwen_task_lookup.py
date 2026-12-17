@@ -1,7 +1,9 @@
 ﻿#!/usr/bin/env python3
 from pathlib import Path
 import sys
-p = Path(sys.argv[1] if len(sys.argv) > 1 else "/mnt/d/bbpjiuwen/src/controller/task/Task.cpp")
+if len(sys.argv) != 2:
+    raise SystemExit("Usage: patch_jiuwen_task_lookup.py PATH_TO_TASK_CPP")
+p = Path(sys.argv[1])
 text = p.read_text(encoding="utf-8")
 old = (
     "        if (iter != callId2TaskOutput.end()) {\n"

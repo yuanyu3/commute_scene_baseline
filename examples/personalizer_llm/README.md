@@ -1,13 +1,12 @@
 # Host constrained-template personalizer (real LLM)
 
-Linux/WSL only — links `third_party/bbpjiuwen/lib/libbbpjiuwen.so`.
+Linux/WSL 下从仓库根目录运行。先按[依赖说明](../../README.md#jiuwenlite-主机端个性化)设置 `JIUWEN_ROOT` 和可选的 `JIUWEN_LIB_DIR`。
 
 ## 普通跑
 
 ```bash
-cd /mnt/d/commute_scene_baseline
-bash examples/personalizer_llm/run.sh /mnt/d/agent.env \
-  /mnt/d/commute_scene_baseline/output/context_template_0812_history --no-fixture
+bash examples/personalizer_llm/run.sh sa_service/etc/agent.env \
+  output/context_template_0812_history --no-fixture
 ```
 
 ## DEBUG：看中间过程
@@ -42,7 +41,7 @@ DEBUG 打开后你会看到：
 把 trace 拉到 Windows 看：
 
 ```powershell
-code D:\huawei\commute_scene_baseline\examples\personalizer_llm\run_data\agent_trace.jsonl
+code examples/personalizer_llm/run_data/agent_trace.jsonl
 ```
 
 ## Stream 事件类型（payload.type）

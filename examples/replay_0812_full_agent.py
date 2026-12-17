@@ -344,31 +344,13 @@ def run_agent(
     system_prompt: str = "",
     diagnostic_only: bool = False,
 ) -> int:
-    out_posix = to_posix(out_root)
-    env_posix = to_posix(env_file)
-    root_posix = to_posix(ROOT)
-    prompt_export = ""
-    prompt_arg = ""
+    from host_agent import invoke_host, linux_path
+    options = ["--no-fixture", "--max-turn", str(max_turn)]
     if system_prompt.strip():
-        prompt_posix = to_posix(Path(system_prompt))
-        prompt_export = f"PERSONALIZER_SYSTEM_PROMPT={prompt_posix} "
-        prompt_arg = f" --system-prompt {prompt_posix}"
-    diagnostic_arg = " --diagnostic-only" if diagnostic_only else ""
-    model_export = f"JIUWEN_MODEL={agent_model} " if agent_model.strip() else ""
-    bash_cmd = (
-        f"cd {root_posix} && "
-        f"JIUWEN_ROOT=/mnt/d/bbpjiuwen "
-        f"{model_export}"
-        f"{prompt_export}"
-        f"PERSONALIZER_MAX_TURN={max_turn} "
-        f"bash examples/personalizer_llm/run.sh {env_posix} {out_posix} "
-        f"--no-fixture --max-turn {max_turn}{prompt_arg}{diagnostic_arg}"
-    )
-    if Path("/mnt/d/commute_scene_baseline").is_dir() and os.name != "nt":
-        print("running agent in-place:", bash_cmd, flush=True)
-        return subprocess.call(["bash", "-lc", bash_cmd])
-    print("running agent via wsl:", bash_cmd, flush=True)
-    return subprocess.call(["wsl", "-e", "bash", "-lc", bash_cmd])
+        options.extend(["--system-prompt", linux_path(system_prompt)])
+    if diagnostic_only:
+        options.append("--diagnostic-only")
+    return invoke_host(env_file, out_root, *options, model=agent_model)
 
 
 def main() -> int:

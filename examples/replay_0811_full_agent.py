@@ -189,33 +189,8 @@ def merge(srcs: list[Path], out_root: Path) -> dict:
 
 def run_agent(out_root: Path, env_file: Path) -> int:
     """Invoke WSL personalizer_llm against the merged product dir."""
-    # Prefer running inside WSL when cwd is already Linux; else wrap with wsl.
-    out_posix = str(out_root).replace("\\", "/")
-    if out_posix.startswith("D:/") or out_posix.startswith("D:"):
-        out_posix = "/mnt/d/" + out_posix[3:].lstrip("/\\").replace("\\", "/")
-    elif len(out_posix) >= 2 and out_posix[1] == ":":
-        drive = out_posix[0].lower()
-        out_posix = f"/mnt/{drive}/" + out_posix[3:].lstrip("/\\").replace("\\", "/")
-
-    env_posix = str(env_file).replace("\\", "/")
-    if env_posix.startswith("D:/") or env_posix.startswith("D:"):
-        env_posix = "/mnt/d/" + env_posix[3:].lstrip("/\\").replace("\\", "/")
-
-    root_posix = str(ROOT).replace("\\", "/")
-    if root_posix.startswith("D:/") or root_posix.startswith("D:"):
-        root_posix = "/mnt/d/" + root_posix[3:].lstrip("/\\").replace("\\", "/")
-
-    bash_cmd = (
-        f"cd {root_posix} && "
-        f"JIUWEN_ROOT=/mnt/d/bbpjiuwen "
-        f"bash examples/personalizer_llm/run.sh {env_posix} {out_posix} --no-fixture --debug"
-    )
-    if Path("/mnt/d/commute_scene_baseline").is_dir() and os.name != "nt":
-        print("running agent in-place:", bash_cmd, flush=True)
-        return subprocess.call(["bash", "-lc", bash_cmd])
-
-    print("running agent via wsl:", bash_cmd, flush=True)
-    return subprocess.call(["wsl", "-e", "bash", "-lc", bash_cmd])
+    from host_agent import invoke_host
+    return invoke_host(env_file, out_root, "--no-fixture", "--debug")
 
 
 def main() -> int:

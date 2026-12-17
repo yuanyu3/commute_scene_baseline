@@ -12,13 +12,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 EXAMPLE="$(cd "$(dirname "$0")" && pwd)"
 BUILD="$EXAMPLE/build"
-if [[ -z "${JIUWEN_ROOT:-}" ]]; then
-  if [[ -d /mnt/d/bbpjiuwen ]]; then
-    export JIUWEN_ROOT=/mnt/d/bbpjiuwen
-  else
-    export JIUWEN_ROOT="$ROOT/../bbpjiuwen-linux"
-  fi
-fi
+: "${JIUWEN_ROOT:?Set JIUWEN_ROOT to the JiuwenLite Linux SDK (see README.md)}"
+JIUWEN_ROOT="$(realpath "$JIUWEN_ROOT")"
+JIUWEN_LIB_DIR="$(realpath "${JIUWEN_LIB_DIR:-$JIUWEN_ROOT/lib}")"
 
 ENV_FILE="$ROOT/sa_service/etc/agent.env"
 DATA="$EXAMPLE/run_data"
@@ -73,11 +69,8 @@ if [[ "${PERSONALIZER_NO_FIXTURE:-}" == "1" ]]; then
   EXTRA_ARGS+=(--no-fixture)
 fi
 
-if [[ ! -f "$ROOT/third_party/bbpjiuwen/lib/libbbpjiuwen.so" ]]; then
-  echo "Missing synced so; running scripts/sync_jiuwen_libs.sh"
-  bash "$ROOT/scripts/sync_jiuwen_libs.sh"
-fi
-
+ENV_FILE="$(realpath "$ENV_FILE")"
+DATA="$(realpath -m "$DATA")"
 if [[ ! -f "$ENV_FILE" ]]; then
   echo "Missing $ENV_FILE" >&2
   exit 1
@@ -96,11 +89,12 @@ cmake -S "$EXAMPLE" -B "$BUILD" \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_CXX_COMPILER="$CXX" \
   -DJIUWEN_ROOT="$JIUWEN_ROOT" \
+  -DJIUWEN_LIB_DIR="$JIUWEN_LIB_DIR" \
   -DCMAKE_CXX_FLAGS="-stdlib=libc++" \
   -DCMAKE_EXE_LINKER_FLAGS="-stdlib=libc++"
 
 cmake --build "$BUILD" -j"$(nproc 2>/dev/null || echo 4)"
 
-export LD_LIBRARY_PATH="$ROOT/third_party/bbpjiuwen/lib:${JIUWEN_ROOT}/lib:${LD_LIBRARY_PATH:-}"
+export LD_LIBRARY_PATH="$JIUWEN_LIB_DIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 cd "$ROOT"
 exec "$BUILD/personalizer_llm" "$ENV_FILE" "$DATA" "${EXTRA_ARGS[@]}"

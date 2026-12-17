@@ -762,19 +762,8 @@ def main() -> int:
         if not pushes:
             print("skip personalizer: no pushes")
             return 0
-        # Prefer WSL path mapping
-        wsl_out = "/mnt/d/huawei/commute_scene_baseline/" + str(out.relative_to(ROOT)).replace("\\", "/")
-        env_file = "/mnt/d/huawei/commute_scene_baseline/sa_service/etc/agent.env"
-        cmd = [
-            "wsl",
-            "-e",
-            "bash",
-            "-lc",
-            f"cd /mnt/d/huawei/commute_scene_baseline && "
-            f"bash examples/personalizer_llm/run.sh {env_file} {wsl_out} --no-fixture --debug",
-        ]
-        print("running:", " ".join(cmd))
-        subprocess.run(cmd, check=False)
+        from host_agent import invoke_host
+        return invoke_host(ROOT / "sa_service/etc/agent.env", out, "--no-fixture", "--debug")
 
     return 0
 

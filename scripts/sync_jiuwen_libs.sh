@@ -2,7 +2,7 @@
 # Sync libbbpjiuwen.so / libmcp.so from bbpjiuwen-linux into this repo.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SRC="${JIUWEN_ROOT:-$(cd "$ROOT/../bbpjiuwen-linux" && pwd)}"
+SRC="${JIUWEN_ROOT:?Set JIUWEN_ROOT to the JiuwenLite Linux SDK}"
 DST="$ROOT/third_party/bbpjiuwen/lib"
 mkdir -p "$DST"
 cp -f "$SRC/lib/libbbpjiuwen.so" "$DST/"

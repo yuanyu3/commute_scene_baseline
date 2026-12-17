@@ -33,7 +33,8 @@ def main():
         '仅在工具验证通过且逐episode推送不退化时提交模板；不得直接改数值参数。'
         '实际通知结果与过程解释分开报告。无需向用户提问。', encoding='utf-8')
     env = os.environ.copy()
-    env['LD_LIBRARY_PATH'] = str(root / 'third_party/bbpjiuwen/lib') + ':' + env.get('LD_LIBRARY_PATH', '')
+    lib = env.get('JIUWEN_LIB_DIR') or str(Path(env['JIUWEN_ROOT']) / 'lib')
+    env['LD_LIBRARY_PATH'] = os.pathsep.join(filter(None, [lib, env.get('LD_LIBRARY_PATH')]))
     if args.model:
         env['JIUWEN_MODEL'] = args.model
     theta_before = (out / 'theta.json').read_bytes()
